@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=check-rofi-env
+Exec=bash -c 'env | sort > /tmp/rofi-env-dump.txt'
+Icon=utilities-terminal
+Terminal=false
