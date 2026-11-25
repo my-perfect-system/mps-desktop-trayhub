@@ -18,7 +18,7 @@ class ExampleStatusPlugin(BasePlugin):
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
 
-        info = QLabel("This is an example plugin.<br>Drop new <code>.py</code> files into <code>~/.config/mps-tray/plugins/</code> to add more views.")
+        info = QLabel("This is an example plugin.<br>Drop new <code>.py</code> files into <code>~/.config/mps-trayhub/plugins/</code> to add more views.")
         info.setAlignment(Qt.AlignmentFlag.AlignCenter)
         info.setWordWrap(True)
         layout.addWidget(info)

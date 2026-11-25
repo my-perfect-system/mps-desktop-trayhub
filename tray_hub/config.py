@@ -1,9 +1,9 @@
-"""Config loader for mps-tray."""
+"""Config loader for mps-trayhub."""
 import json
 import os
 from pathlib import Path
 
-CONFIG_DIR = Path.home() / ".config" / "mps-tray"
+CONFIG_DIR = Path.home() / ".config" / "mps-trayhub"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 
 DEFAULT_CONFIG = {
@@ -12,7 +12,7 @@ DEFAULT_CONFIG = {
 
 
 def load_config():
-    """Load config from ~/.config/mps-tray/config.json with defaults.
+    """Load config from ~/.config/mps-trayhub/config.json with defaults.
     Returns None if the config file does not exist, allowing the caller
     to fall back to a development path."""
     if not CONFIG_FILE.exists():

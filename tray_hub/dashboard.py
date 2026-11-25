@@ -14,7 +14,7 @@ class Dashboard(QMainWindow):
 
     def __init__(self, plugin_instances, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("mps-tray Dashboard")
+        self.setWindowTitle("mps-trayhub Dashboard")
         self.resize(900, 600)
         self.plugin_instances = plugin_instances
 

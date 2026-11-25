@@ -38,7 +38,7 @@ class TrayApp:
     def _build_tray(self):
         self.tray = QSystemTrayIcon()
         self.tray.setIcon(self._make_status_icon(self.status_ok))
-        self.tray.setToolTip("mps-tray - Running")
+        self.tray.setToolTip("mps-trayhub - Running")
         self.tray.activated.connect(self._on_tray_activated)
 
         menu = QMenu()
@@ -91,7 +91,7 @@ class TrayApp:
         self.status_ok = True
         if self.tray:
             self.tray.setIcon(self._make_status_icon(self.status_ok))
-            self.tray.setToolTip("mps-tray - OK")
+            self.tray.setToolTip("mps-trayhub - OK")
 
     def _on_tray_activated(self, reason: QSystemTrayIcon.ActivationReason):
         if reason == QSystemTrayIcon.ActivationReason.Trigger:

@@ -1,4 +1,4 @@
-"""gdbrpc dashboard plugin for mps-tray.
+"""gdbrpc dashboard plugin for mps-trayhub.
 
 Shows live GDB view panes in a grid. Each pane renders one gdbrpc view
 (with optional params); panes refresh on every pushed update.

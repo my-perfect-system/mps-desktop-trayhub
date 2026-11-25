@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-set -e
+# Install mps-trayhub per user: PyQt6 runtime (best-effort via
+# install-{debian,fedora}.sh), app to ~/.local/share/mps-trayhub, config +
+# plugins to ~/.config/mps-trayhub, launcher + rofi wiring + desktop entries.
+# Idempotent. MPS_TRAYHUB_ENABLE_PACKAGES gates the package step inside the
+# distro scripts; MPS_TRAYHUB_ENABLE_ROFI gates the rofi launcher/theme steps
+# (both mirror the odem.desktop.trayhub role toggles).
+set -euo pipefail
 
-INSTALL_DIR="${HOME}/.local/share/mps-tray"
-CONFIG_DIR="${HOME}/.config/mps-tray"
+INSTALL_DIR="${HOME}/.local/share/mps-trayhub"
+CONFIG_DIR="${HOME}/.config/mps-trayhub"
 BIN_DIR="${HOME}/.local/bin"
 AUTOSTART_DIR="${HOME}/.config/autostart"
 APPS_DIR="${HOME}/.local/share/applications"
@@ -11,7 +17,30 @@ ROFI_CONFIG_DIR="${HOME}/.config/rofi"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "==> Installing mps-tray..."
+ENABLE_ROFI="${MPS_TRAYHUB_ENABLE_ROFI:-1}"
+
+#--- Distro detection -----------------------------------------------------------
+detect_distro() {
+    local id
+    id="$(grep -sE '^ID=' /etc/os-release | head -1 | cut -d= -f2 | tr -d '\"')"
+    case "${id}" in
+        debian|ubuntu) echo "debian" ;;
+        fedora|rhel)   echo "fedora" ;;
+        *)
+            if command -v apt-get >/dev/null 2>&1; then echo "debian"
+            elif command -v dnf >/dev/null 2>&1; then echo "fedora"
+            else echo "none"; fi ;;
+    esac
+}
+
+#--- System: distro packages (best-effort) ---------------------------------------
+case "$(detect_distro)" in
+    debian) "${SCRIPT_DIR}/install-debian.sh" || echo "==> WARN: install-debian.sh failed; continuing" ;;
+    fedora)  "${SCRIPT_DIR}/install-fedora.sh" || echo "==> WARN: install-fedora.sh failed; continuing" ;;
+    *)       echo "==> Unsupported distro — skipping system packages" ;;
+esac
+
+echo "==> Installing mps-trayhub..."
 
 # Create dirs
 mkdir -p "$INSTALL_DIR" "$CONFIG_DIR/plugins" "$BIN_DIR" "$AUTOSTART_DIR" "$APPS_DIR" "$ROFI_THEME_DIR" "$ROFI_CONFIG_DIR"
@@ -24,7 +53,7 @@ cp "$SCRIPT_DIR/main.py" "$SCRIPT_DIR/requirements.txt" "$INSTALL_DIR/"
 if [[ ! -f "$CONFIG_DIR/config.json" ]]; then
     cat > "$CONFIG_DIR/config.json" << 'EOF'
 {
-    "plugins_dir": "~/.config/mps-tray/plugins"
+    "plugins_dir": "~/.config/mps-trayhub/plugins"
 }
 EOF
     echo "==> Created $CONFIG_DIR/config.json"
@@ -45,13 +74,15 @@ fi
 echo "==> Using python3: $PYTHON3"
 
 # Create launcher script (command-line tool)
-launch_script="$BIN_DIR/mps-tray"
+launch_script="$BIN_DIR/mps-trayhub"
 cat > "$launch_script" << EOF
 #!/usr/bin/env bash
-cd "\$HOME/.local/share/mps-tray"
+cd "\$HOME/.local/share/mps-trayhub"
 exec $PYTHON3 main.py "\$@"
 EOF
 chmod +x "$launch_script"
+
+if [[ "${ENABLE_ROFI}" = 1 ]]; then
 
 # Create rofi launcher (environment fix + custom theme)
 cat > "$BIN_DIR/rofi-boot-launcher.bash" << ROFISCRIPT
@@ -256,6 +287,8 @@ element-text.selected {
     horizontal-align:            0.5;
 }
 EOF
+fi
+
 
 # Helper: write a desktop file
 write_desktop() {
@@ -268,7 +301,7 @@ write_desktop() {
     cat > "$path" << EOF
 [Desktop Entry]
 Type=Application
-Name=mps-tray
+Name=mps-trayhub
 GenericName=Tray Hub
 Comment=Modular system tray hub for custom tools
 Exec=${exec_line}
@@ -284,12 +317,12 @@ EOF
 }
 
 # Autostart entry (hidden in app menu)
-write_desktop "$AUTOSTART_DIR/mps-tray.desktop" \
+write_desktop "$AUTOSTART_DIR/mps-trayhub.desktop" \
     "$PYTHON3 ${INSTALL_DIR}/main.py" \
     "false" "true" "true"
 
 # Application menu entry (visible in app menu + rofi)
-write_desktop "$APPS_DIR/mps-tray.desktop" \
+write_desktop "$APPS_DIR/mps-trayhub.desktop" \
     "$PYTHON3 ${INSTALL_DIR}/main.py" \
     "false" "false" "false"
 
@@ -298,8 +331,9 @@ if command -v update-desktop-database &>/dev/null; then
     update-desktop-database "$APPS_DIR" 2>/dev/null || true
 fi
 
-# Clear rofi cache
-rm -f "${HOME}/.cache/rofi-"*.druncache 2>/dev/null || true
+if [[ "${ENABLE_ROFI}" = 1 ]]; then
+    rm -f "${HOME}/.cache/rofi-"*.druncache 2>/dev/null || true
+fi
 
 echo "==> Installation complete."
 echo ""
@@ -307,9 +341,11 @@ echo "  Install dir : $INSTALL_DIR"
 echo "  Config file : $CONFIG_DIR/config.json"
 echo "  Plugins dir : $CONFIG_DIR/plugins"
 echo "  Launcher    : $launch_script"
-echo "  Rofi script : $BIN_DIR/rofi-boot-launcher.bash"
-echo "  Autostart   : $AUTOSTART_DIR/mps-tray.desktop"
-echo "  App menu    : $APPS_DIR/mps-tray.desktop"
+if [[ "${ENABLE_ROFI}" = 1 ]]; then
+    echo "  Rofi script : $BIN_DIR/rofi-boot-launcher.bash"
+fi
+echo "  Autostart   : $AUTOSTART_DIR/mps-trayhub.desktop"
+echo "  App menu    : $APPS_DIR/mps-trayhub.desktop"
 echo ""
-echo "Run it now with: mps-tray"
+echo "Run it now with: mps-trayhub"
 echo "Or logout/login to autostart."

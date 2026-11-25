@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Entry point for mps-tray."""
+"""Entry point for mps-trayhub."""
 import sys
 from pathlib import Path
 

@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Debug script to figure out why your custom rofi doesn't launch mps-tray
+# Debug script to figure out why your custom rofi doesn't launch mps-trayhub
 
-echo "=== mps-tray desktop file ==="
-cat ~/.local/share/applications/mps-tray.desktop
+echo "=== mps-trayhub desktop file ==="
+cat ~/.local/share/applications/mps-trayhub.desktop
 echo ""
 echo "=== Desktop file permissions ==="
-ls -la ~/.local/share/applications/mps-tray.desktop
+ls -la ~/.local/share/applications/mps-trayhub.desktop
 echo ""
 echo "=== Is python3 in PATH? ==="
 which python3 || echo "python3 NOT FOUND"
 echo ""
 echo "=== Does main.py exist? ==="
-ls -la ~/.local/share/mps-tray/main.py || echo "main.py NOT FOUND"
+ls -la ~/.local/share/mps-trayhub/main.py || echo "main.py NOT FOUND"
 echo ""
-echo "=== Is mps-tray in rofi's drun list? ==="
+echo "=== Is mps-trayhub in rofi's drun list? ==="
 # rofi dumps its drun entries when run with -dump | head
 # This is a trick: rofi can list drun entries via a script mode
 rofi -modi drun -show drun -drun-display-format "{name}" \
@@ -23,8 +23,8 @@ sleep 0.5
 kill $PID 2>/dev/null
 
 echo ""
-echo "=== Test: launch mps-tray via gtk-launch ==="
-gtk-launch mps-tray 2>&1
+echo "=== Test: launch mps-trayhub via gtk-launch ==="
+gtk-launch mps-trayhub 2>&1
 sleep 1
 pgrep -af "main.py" && echo "Running!" || echo "NOT running"
 pkill -f "python3.*main.py" 2>/dev/null || true
