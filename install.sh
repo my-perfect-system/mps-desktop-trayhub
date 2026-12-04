@@ -85,7 +85,7 @@ chmod +x "$launch_script"
 if [[ "${ENABLE_ROFI}" = 1 ]]; then
 
 # Create rofi launcher (environment fix + custom theme)
-cat > "$BIN_DIR/rofi-boot-launcher.bash" << ROFISCRIPT
+cat > "$BIN_DIR/rofi-boot-launcher.bash" << 'ROFISCRIPT'
 #!/usr/bin/env bash
 export HOME="${HOME:-$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6)}"
 [ -z "$HOME" ] && export HOME="/home/$(id -un)"
