@@ -325,6 +325,29 @@ write_desktop "$AUTOSTART_DIR/mps-trayhub.desktop" \
 write_desktop "$APPS_DIR/mps-trayhub.desktop" \
     "$PYTHON3 ${INSTALL_DIR}/main.py" \
     "false" "false" "false"
+# Systemd user unit — the WM-agnostic session autostart. WantedBy
+# graphical-session.target: starts with every graphical session (Hyprland
+# activates the target natively; the mps qtile autostart script activates
+# it for X sessions). The XDG entry above stays as the DE fallback.
+SYSTEMD_USER_DIR="${HOME}/.config/systemd/user"
+mkdir -p "$SYSTEMD_USER_DIR"
+cat > "$SYSTEMD_USER_DIR/mps-trayhub.service" << EOF
+[Unit]
+Description=mps-trayhub modular system tray
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=${launch_script}
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target
+EOF
+systemctl --user daemon-reload 2>/dev/null || true
+systemctl --user enable --now mps-trayhub.service 2>/dev/null || true
 
 # Update desktop database
 if command -v update-desktop-database &>/dev/null; then
@@ -346,6 +369,8 @@ if [[ "${ENABLE_ROFI}" = 1 ]]; then
 fi
 echo "  Autostart   : $AUTOSTART_DIR/mps-trayhub.desktop"
 echo "  App menu    : $APPS_DIR/mps-trayhub.desktop"
+echo "  User unit   : $SYSTEMD_USER_DIR/mps-trayhub.service"
 echo ""
 echo "Run it now with: mps-trayhub"
-echo "Or logout/login to autostart."
+echo "The systemd user unit starts it with every graphical session"
+echo "(graphical-session.target; enabled best-effort above)."
